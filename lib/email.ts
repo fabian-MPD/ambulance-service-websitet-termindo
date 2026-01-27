@@ -34,17 +34,25 @@ export async function sendEmail({ to, subject, html, text, attachments }: SendEm
       })
     }
 
-    const data = await resend.emails.send({
-      from: process.env.EMAIL_FROM || "IPS Más Vida <onboarding@resend.dev>",
+    const emailPayload: any = {
+      from: process.env.EMAIL_FROM || "IPS Más Vida <noreply@ipsmasvida.com>",
       to: [to],
       subject,
       html,
       text,
-      attachments: attachments?.map((file) => ({
+    }
+
+    // Solo agregar attachments si existen y tienen contenido valido
+    if (attachments && attachments.length > 0) {
+      emailPayload.attachments = attachments.map((file) => ({
         filename: file.filename,
-        content: file.content,
-      })),
-    })
+        content: Buffer.from(file.content, "base64"),
+      }))
+    }
+
+    console.log("[v0] Email payload from:", emailPayload.from)
+    
+    const data = await resend.emails.send(emailPayload)
 
     console.log("[v0] ✓ Email sent successfully!")
     console.log("[v0] Email ID:", data.id)

@@ -42,7 +42,6 @@ export async function sendEmail({ to, subject, html, text, attachments }: SendEm
       text,
     }
 
-    // Solo agregar attachments si existen y tienen contenido valido
     if (attachments && attachments.length > 0) {
       emailPayload.attachments = attachments.map((file) => ({
         filename: file.filename,
@@ -52,14 +51,14 @@ export async function sendEmail({ to, subject, html, text, attachments }: SendEm
 
     console.log("[v0] Email payload from:", emailPayload.from)
     
-    const data = await resend.emails.send(emailPayload)
+    const response = await resend.emails.send(emailPayload)
 
-    console.log("[v0] ✓ Email sent successfully!")
-    console.log("[v0] Email ID:", data.id)
+    console.log("[v0] Email sent successfully!")
+    console.log("[v0] Email ID:", response.data?.id)
     console.log("[v0] ========================================")
-    return { success: true, data }
+    return { success: true, data: response.data }
   } catch (error: any) {
-    console.error("[v0] ✗ ERROR SENDING EMAIL")
+    console.error("[v0] ERROR SENDING EMAIL")
     console.error("[v0] Error message:", error?.message)
     console.error("[v0] Error status:", error?.statusCode)
     console.error("[v0] Error name:", error?.name)
